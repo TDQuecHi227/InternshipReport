@@ -1,0 +1,15 @@
+{{- /* Fix links for GitHub Pages:
+     - root-relative links (/...) get the site's base path prefixed
+     - relative page links (e.g. 1-Worklog/) are lowercased because Hugo generates lowercase URLs
+       and GitHub Pages is case-sensitive */ -}}
+{{- $href := .Destination -}}
+{{- $isExternal := or (strings.Contains $href "://") (hasPrefix $href "mailto:") (hasPrefix $href "tel:") (hasPrefix $href "#") (hasPrefix $href "//") -}}
+{{- if not $isExternal -}}
+  {{- if hasSuffix (index (split $href "#") 0) "/" -}}
+    {{- $href = lower $href -}}
+  {{- end -}}
+  {{- if hasPrefix $href "/" -}}
+    {{- $href = strings.TrimPrefix "/" $href | relURL -}}
+  {{- end -}}
+{{- end -}}
+<a href="{{ $href | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text | safeHTML }}</a>
