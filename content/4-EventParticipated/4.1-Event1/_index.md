@@ -1,122 +1,76 @@
 ---
 title: "Event 1"
-date: 2024-01-01
+date: 2026-09-29
 weight: 1
 chapter: false
 pre: " <b> 4.1. </b> "
 ---
 
-# Summary Report: “GenAI-powered App-DB Modernization workshop”
+# Event Summary: "AWS Cloud and AI Day Hanoi"
 
-### Event Objectives
+### 1. General Information
 
-- Share best practices in modern application design
-- Introduce Domain-Driven Design (DDD) and event-driven architecture
-- Provide guidance on selecting the right compute services
-- Present AI tools to support the development lifecycle
+* **Event Name:** AWS Cloud and AI Day Hanoi *(attended via the Ho Chi Minh City hub)*
+* **Organizers:** Amazon Web Services (AWS)
+* **Format:** Offline / Hybrid Event (Keynotes, Breakout Sessions, Dev Chats, and Hands-on Workshops)
+* **Date & Time:** September 29, 2026 | 09:00 – 17:00
+* **Location:** 26th Floor, Bitexco Tower, 02 Hai Trieu Street, Saigon Ward, Ho Chi Minh City
+* **Role:** Attendee
 
-### Speakers
+---
 
-- **Jignesh Shah** – Director, Open Source Databases
-- **Erica Liu** – Sr. GTM Specialist, AppMod
-- **Fabrianne Effendi** – Assc. Specialist SA, Serverless Amazon Web Services
+### 2. Event Objectives
 
-### Key Highlights
+* Explore AWS's latest innovations in **Agentic AI**, **Generative AI**, **Cloud Operations**, and **Security** to modernize enterprise workloads.
+* Hear firsthand architectural lessons and production milestones from enterprise builders across Vietnam and the region (Techcombank, VPBank, VIB, Katalon, GoTymeX).
+* Provide hands-on experience with tools like **Amazon Quick**, **Model Context Protocol (MCP) Servers**, and **AI-Driven Development Lifecycle (AI-DLC)**.
 
-#### Identifying the drawbacks of legacy application architecture
+---
 
-- Long product release cycles → Lost revenue/missed opportunities  
-- Inefficient operations → Reduced productivity, higher costs  
-- Non-compliance with security regulations → Security breaches, loss of reputation  
+### 3. Speaker
 
-#### Transitioning to modern application architecture – Microservices
+* **Dr. Werner Vogels** – CTO of Amazon.com
+* **Eric Yeo** – Country General Manager for Malaysia, Vietnam & Indochina, AWS
+* **Yen Trinh** – Application Platform Engineer, VPBank
+* **Hung Hoang** – Senior Customer Solutions Manager, AWS
+* **Lai Trung Hieu** – Senior Solutions Architect, AWS
+* **Toan Huynh** – Specialist Solutions Architect, AWS
+* **Taiki Dang** – Solutions Architect, AWS
 
-Migrating to a modular system — each function is an **independent service** communicating via **events**, built on three core pillars:
+---
 
-- **Queue Management**: Handle asynchronous tasks  
-- **Caching Strategy**: Optimize performance  
-- **Message Handling**: Flexible inter-service communication  
+### 4. Key Highlights (Selected Sessions)
 
-#### Domain-Driven Design (DDD)
+#### Keynote: What does it take to solve problems everyone says are impossible?
+* **Dr. Werner Vogels** reflected on 20 years of AWS engineering culture—working within constraints, refusing the status quo, and building reliable invisible infrastructure.
+* Together with **Eric Yeo** and customer leaders from **Katalon** and **Techcombank**, the keynote highlighted how **Agentic AI** empowers builders to modernize workloads and ship ambitious products securely.
 
-- **Four-step method**: Identify domain events → arrange timeline → identify actors → define bounded contexts  
-- **Bookstore case study**: Demonstrates real-world DDD application  
-- **Context mapping**: 7 patterns for integrating bounded contexts  
+#### Platform Engineering at Scale: Internal Developer Platform on EKS (`DEV205`)
+* Addressed the *"TicketOps"* bottleneck in large multi-account architectures by paving a **"Golden Path"** with **Backstage** to scaffold application code, CI/CD pipelines, and Helm charts.
+* Demonstrated turning **Amazon EKS** into a Universal Control Plane using **Crossplane** and **Terragrunt** for self-service multi-account infrastructure provisioning.
 
-#### Event-Driven Architecture
+#### Amazon Quick Play & Build: Create Your AI Assistant (`AIM103`)
+* A gamified hands-on workshop where attendees built custom AI assistants with **Amazon Quick**, adding Knowledge Bases, customizing prompts, building skills, and running deep research challenges without heavy coding.
 
-- **3 integration patterns**: Publish/Subscribe, Point-to-point, Streaming  
-- **Benefits**: Loose coupling, scalability, resilience  
-- **Sync vs async comparison**: Understanding the trade-offs  
+#### Supercharging AI Coding with MCP Servers and Knowledge Servers (`AIM401`)
+* Explored how the **Model Context Protocol (MCP)** feeds real-time, domain-specific context to AI coding assistants—covering 25+ open-source AWS MCP servers (CDK patterns, cost insights, AWS best practices) and building graph-based **Knowledge Servers** over a codebase.
 
-#### Compute Evolution
+#### AI-Driven Development Lifecycle (AI-DLC) (`DEV209` / `IND304`)
+* Introduced **AI-DLC** as an engineering methodology where AI acts as a traceable collaborator across the SDLC while developers retain oversight, validation, and architectural decision-making to avoid common anti-patterns.
 
-- **Shared Responsibility Model**: EC2 → ECS → Fargate → Lambda  
-- **Serverless benefits**: No server management, auto-scaling, pay-for-value  
-- **Functions vs Containers**: Criteria for appropriate choice  
+#### Defence in Depth for Agentic Workloads on AWS (`AIM203`)
+* Covered security patterns for production AI agents: **agentic identity**, observability, data protection, and **Guardrails** / evaluations to maintain trust and compliance.
 
-#### Amazon Q Developer
+---
 
-- **SDLC automation**: From planning to maintenance  
-- **Code transformation**: Java upgrade, .NET modernization  
-- **AWS Transform agents**: VMware, Mainframe, .NET migration  
+### 5. Key Takeaways & Practical Applications
 
-### Key Takeaways
+1. **Shift Toward Self-Service Platforms & AI-DLC:** Combining standardized IaC templates ("Golden Paths") with structured human-in-the-loop AI workflows (AI-DLC) reduces operational bottlenecks while keeping architectural control.
+2. **Context Matters in AI Engineering:** Using **MCP Servers** and structured knowledge sources makes AI assistants dramatically more accurate on real-world AWS architectures than generic code completion.
+3. **Security Must Be Built Into Agentic Systems:** Guardrails, least-privilege agent identity, and continuous evaluation are mandatory when connecting AI agents to cloud resources.
 
-#### Design Mindset
+#### Event Photos
 
-- **Business-first approach**: Always start from the business domain, not the technology  
-- **Ubiquitous language**: Importance of a shared vocabulary between business and tech teams  
-- **Bounded contexts**: Identifying and managing complexity in large systems  
+![Attendee badge at AWS Cloud and AI Day Hanoi](/images/4-EventParticipated/event1-badge.jpg)
 
-#### Technical Architecture
-
-- **Event storming technique**: Practical method for modeling business processes  
-- Use **event-driven communication** instead of synchronous calls  
-- **Integration patterns**: When to use sync, async, pub/sub, streaming  
-- **Compute spectrum**: Criteria for choosing between VM, containers, and serverless  
-
-#### Modernization Strategy
-
-- **Phased approach**: No rushing — follow a clear roadmap  
-- **7Rs framework**: Multiple modernization paths depending on the application  
-- **ROI measurement**: Cost reduction + business agility  
-
-### Applying to Work
-
-- **Apply DDD** to current projects: Event storming sessions with business teams  
-- **Refactor microservices**: Use bounded contexts to define service boundaries  
-- **Implement event-driven patterns**: Replace some sync calls with async messaging  
-- **Adopt serverless**: Pilot AWS Lambda for suitable use cases  
-- **Try Amazon Q Developer**: Integrate into the dev workflow to boost productivity  
-
-### Event Experience
-
-Attending the **“GenAI-powered App-DB Modernization”** workshop was extremely valuable, giving me a comprehensive view of modernizing applications and databases using advanced methods and tools. Key experiences included:
-
-#### Learning from highly skilled speakers
-- Experts from AWS and major tech organizations shared **best practices** in modern application design.  
-- Through real-world case studies, I gained a deeper understanding of applying **DDD** and **Event-Driven Architecture** to large projects.  
-
-#### Hands-on technical exposure
-- Participating in **event storming** sessions helped me visualize how to **model business processes** into domain events.  
-- Learned how to **split microservices** and define **bounded contexts** to manage large-system complexity.  
-- Understood trade-offs between **synchronous and asynchronous communication** and integration patterns like **pub/sub, point-to-point, streaming**.  
-
-#### Leveraging modern tools
-- Explored **Amazon Q Developer**, an AI tool for SDLC support from planning to maintenance.  
-- Learned to **automate code transformation** and pilot serverless with **AWS Lambda** to improve productivity.  
-
-#### Networking and discussions
-- The workshop offered opportunities to exchange ideas with experts, peers, and business teams, enhancing the **ubiquitous language** between business and tech.  
-- Real-world examples reinforced the importance of the **business-first approach** rather than focusing solely on technology.  
-
-#### Lessons learned
-- Applying DDD and event-driven patterns reduces **coupling** while improving **scalability** and **resilience**.  
-- Modernization requires a **phased approach** with **ROI measurement**; rushing the process can be risky.  
-- AI tools like Amazon Q Developer can significantly **boost productivity** when integrated into the current workflow.  
-
-#### Some event photos
-*Add your event photos here*  
-
-> Overall, the event not only provided technical knowledge but also helped me reshape my thinking about application design, system modernization, and cross-team collaboration.
+![Check-in at AWS Cloud and AI Day Hanoi](/images/4-EventParticipated/event1-checkin.jpg)

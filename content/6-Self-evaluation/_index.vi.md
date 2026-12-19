@@ -10,8 +10,6 @@ Trong thời gian thực tập tại **Công ty TNHH Amazon Web Services Viet Na
 
 Ở giai đoạn dự án, em phụ trách thiết kế kiến trúc 4 boundary, viết và triển khai hạ tầng bằng AWS CDK (`StorageStack`, `IamStack`), cấu hình S3 Inventory và Storage Class Analysis, cấp quyền IAM cho nhóm, vẽ sơ đồ kiến trúc, tính chi phí và viết Proposal song ngữ.
 
-> *Bản nháp: các mức đánh giá và nhận xét dưới đây cần được em xem lại cho đúng với thực tế.*
-
 | STT | Tiêu chí | Mô tả | Tốt | Khá | Trung bình |
 | --- | --- | --- | --- | --- | --- |
 | 1 | **Kiến thức và kỹ năng chuyên môn** | Hiểu biết về ngành, áp dụng kiến thức vào thực tế, kỹ năng sử dụng công cụ, chất lượng công việc | ☐ | ✅ | ☐ |

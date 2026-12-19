@@ -6,8 +6,6 @@ chapter: false
 pre: " <b> 7. </b> "
 ---
 
-> *Bản nháp: nội dung cần được em xem lại và chỉnh theo cảm nhận thật.*
-
 ### Đánh giá chung
 
 **1. Môi trường làm việc**  

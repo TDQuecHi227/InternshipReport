@@ -10,8 +10,6 @@ During my internship at **Amazon Web Services Viet Nam Company Limited** (**Firs
 
 In the project phase I designed the 4-boundary architecture, wrote and deployed infrastructure with AWS CDK (`StorageStack`, `IamStack`), configured S3 Inventory and Storage Class Analysis, granted IAM access to the team, drew the architecture diagram, estimated cost and wrote the bilingual Proposal.
 
-> *Draft: the ratings and comments below must be reviewed so they match my real experience.*
-
 | No. | Criteria | Description | Good | Fair | Average |
 | --- | --- | --- | --- | --- | --- |
 | 1 | **Professional knowledge & skills** | Industry understanding, applying knowledge, tool usage, work quality | ☐ | ✅ | ☐ |

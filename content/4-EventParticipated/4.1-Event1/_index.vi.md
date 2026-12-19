@@ -1,121 +1,76 @@
 ---
 title: "Event 1"
-date: 2024-01-01
+date: 2026-09-29
 weight: 1
 chapter: false
 pre: " <b> 4.1. </b> "
 ---
 
-# Bài thu hoạch “GenAI-powered App-DB Modernization workshop”
+# Bài Thu Hoạch Sự Kiện: "AWS Cloud and AI Day Hanoi"
 
-### Mục Đích Của Sự Kiện
+### 1. Thông tin chung
 
-- Chia sẻ best practices trong thiết kế ứng dụng hiện đại
-- Giới thiệu phương pháp DDD và event-driven architecture
-- Hướng dẫn lựa chọn compute services phù hợp
-- Giới thiệu công cụ AI hỗ trợ development lifecycle
+* **Tên sự kiện:** AWS Cloud and AI Day Hanoi *(tham dự tại điểm cầu TP. Hồ Chí Minh)*
+* **Đơn vị tổ chức:** Amazon Web Services (AWS)
+* **Hình thức:** Offline / Kết hợp (Keynote, Breakout Sessions, Dev Chats và Workshop thực hành)
+* **Ngày & Thời gian:** 29/09/2026 | 09:00 – 17:00
+* **Địa điểm:** Tầng 26, tòa nhà Bitexco, số 02 đường Hải Triều, phường Sài Gòn, thành phố Hồ Chí Minh
+* **Vai trò trong sự kiện:** Người tham dự (Attendee)
 
-### Danh Sách Diễn Giả
+---
 
-- **Jignesh Shah** - Director, Open Source Databases
-- **Erica Liu** - Sr. GTM Specialist, AppMod
-- **Fabrianne Effendi** - Assc. Specialist SA, Serverless Amazon Web Services
+### 2. Mục đích của sự kiện
 
-### Nội Dung Nổi Bật
+* Cập nhật các xu hướng và giải pháp mới nhất của AWS về **Agentic AI**, **Generative AI**, **Cloud Operations** và **Bảo mật đám mây** cho bài toán hiện đại hóa hệ thống doanh nghiệp.
+* Lắng nghe kinh nghiệm triển khai thực tế từ các doanh nghiệp lớn tại Việt Nam và khu vực (Techcombank, VPBank, VIB, Katalon, GoTymeX).
+* Trải nghiệm thực hành các công cụ mới như **Amazon Quick**, **Model Context Protocol (MCP) Servers** và quy trình **AI-Driven Development Lifecycle (AI-DLC)**.
 
-#### Đưa ra các ảnh hưởng tiêu cực của kiến trúc ứng dụng cũ
+---
 
-- Thời gian release sản phẩm lâu → Mất doanh thu/bỏ lỡ cơ hội
-- Hoạt động kém hiệu quả → Mất năng suất, tốn kém chi phí
-- Không tuân thủ các quy định về bảo mật → Mất an ninh, uy tín
+### 3. Danh sách diễn giả
 
-#### Chuyển đổi sang kiến trúc ứng dụng mới - Microservice Architecture
+* **Dr. Werner Vogels** – CTO của Amazon.com
+* **Eric Yeo** – Tổng Giám đốc AWS khu vực Malaysia, Việt Nam & Đông Dương
+* **Yến Trịnh** – Application Platform Engineer, VPBank
+* **Hùng Hoàng** – Senior Customer Solutions Manager, AWS
+* **Lại Trung Hiếu** – Senior Solutions Architect, AWS
+* **Toàn Huỳnh** – Specialist Solutions Architect, AWS
+* **Taiki Đặng** – Solutions Architect, AWS
 
-Chuyển đổi thành hệ thống modular – từng chức năng là một **dịch vụ độc lập** giao tiếp với nhau qua **sự kiện** với 3 trụ cột cốt lõi:
+---
 
-- **Queue Management**: Xử lý tác vụ bất đồng bộ
-- **Caching Strategy:** Tối ưu performance
-- **Message Handling:** Giao tiếp linh hoạt giữa services
+### 4. Nội dung nổi bật (Một số phiên tiêu biểu)
 
-#### Domain-Driven Design (DDD)
+#### Keynote: What does it take to solve problems everyone says are impossible?
+* **Dr. Werner Vogels** chia sẻ về văn hóa kỹ thuật suốt 20 năm của AWS — làm việc trong giới hạn tài nguyên, không chấp nhận lối mòn và xây dựng hạ tầng tin cậy.
+* Cùng **Eric Yeo** và đại diện từ **Katalon**, **Techcombank**, phiên mở màn cho thấy cách **Agentic AI** giúp đội ngũ kỹ sư hiện đại hóa hệ thống và tạo ra giá trị thực tế nhanh chóng nhưng vẫn đảm bảo an toàn.
 
-- **Phương pháp 4 bước**: Xác định domain events → sắp xếp timeline → identify actors → xác định bounded contexts
-- **Case study bookstore**: Minh họa cách áp dụng DDD thực tế
-- **Context mapping**: 7 patterns tích hợp bounded contexts
+#### Platform Engineering at Scale: Internal Developer Platform on EKS (`DEV205`)
+* Giải quyết điểm nghẽn *"TicketOps"* trong kiến trúc đa tài khoản bằng cách xây dựng **Internal Developer Platform (IDP)** với **Backstage** để chuẩn hóa *"Golden Path"* (tạo sẵn khung code, CI/CD, Helm chart).
+* Minh họa cách biến **Amazon EKS** thành Universal Control Plane kết hợp **Crossplane** và **Terragrunt** để cấp phát hạ tầng Multi-Account an toàn.
 
-#### Event-Driven Architecture
+#### Amazon Quick Play & Build: Tạo trợ lý AI (`AIM103`)
+* Workshop thực hành dạng thử thách theo cấp độ với **Amazon Quick**: tạo custom agent, nạp Knowledge Base, tinh chỉnh prompt, xây dựng skill và chạy deep research mà không cần viết code phức tạp.
 
-- **3 patterns tích hợp**: Publish/Subscribe, Point-to-point, Streaming
-- **Lợi ích**: Loose coupling, scalability, resilience
-- **So sánh sync vs async**: Hiểu rõ trade-offs (sự đánh đổi)
+#### Tăng tốc lập trình AI với MCP Servers & Knowledge Servers (`AIM401`)
+* Giới thiệu cách **Model Context Protocol (MCP)** cung cấp ngữ cảnh thời gian thực cho AI coding assistant — bao gồm hơn 25 AWS MCP server mã nguồn mở (gợi ý CDK, AWS best practices, chi phí) và cách dựng **Knowledge Server** dạng đồ thị trên codebase.
 
-#### Compute Evolution
+#### AI-Driven Development Lifecycle (AI-DLC) (`DEV209` / `IND304`)
+* Giới thiệu phương pháp **AI-DLC** đưa AI trở thành đồng đội tham gia có kiểm soát trong quy trình phát triển phần mềm (SDLC), trong khi kỹ sư giữ vai trò ra quyết định kiến trúc, kiểm duyệt và tránh các anti-pattern.
 
-- **Shared Responsibility Model**: Từ EC2 → ECS → Fargate → Lambda
-- **Serverless benefits**: No server management, auto-scaling, pay-for-value
-- **Functions vs Containers**: Criteria lựa chọn phù hợp
+#### Defence in Depth cho Agentic Workloads trên AWS (`AIM203`)
+* Trình bày các mẫu kiến trúc bảo mật nhiều lớp cho hệ thống AI Agent trên production: định danh cho agent (**agentic identity**), khả năng giám sát (observability), bảo vệ dữ liệu và sử dụng **Guardrails** để kiểm soát đầu ra.
 
-#### Amazon Q Developer
+---
 
-- **SDLC automation**: Từ planning đến maintenance
-- **Code transformation**: Java upgrade, .NET modernization
-- **AWS Transform agents**: VMware, Mainframe, .NET migration
+### 5. Bài học rút ra & Ứng dụng thực tế
 
-### Những Gì Học Được
-
-#### Tư Duy Thiết Kế
-
-- **Business-first approach**: Luôn bắt đầu từ business domain, không phải technology
-- **Ubiquitous language**: Importance của common vocabulary giữa business và tech teams
-- **Bounded contexts**: Cách identify và manage complexity trong large systems
-
-#### Kiến Trúc Kỹ Thuật
-
-- **Event storming technique**: Phương pháp thực tế để mô hình hóa quy trình kinh doanh
-- Sử dụng **Event-driven communication** thay vì synchronous calls
-- **Integration patterns**: Hiểu khi nào dùng sync, async, pub/sub, streaming
-- **Compute spectrum**: Criteria chọn từ VM → containers → serverless
-
-#### Chiến Lược Hiện Đại Hóa
-
-- **Phased approach**: Không rush, phải có roadmap rõ ràng
-- **7Rs framework**: Nhiều con đường khác nhau tùy thuộc vào đặc điểm của mỗi ứng dụng
-- **ROI measurement**: Cost reduction + business agility
-
-### Ứng Dụng Vào Công Việc
-
-- **Áp dụng DDD** cho project hiện tại: Event storming sessions với business team
-- **Refactor microservices**: Sử dụng bounded contexts để identify service boundaries
-- **Implement event-driven patterns**: Thay thế một số sync calls bằng async messaging
-- **Serverless adoption**: Pilot AWS Lambda cho một số use cases phù hợp
-- **Try Amazon Q Developer**: Integrate vào development workflow để boost productivity
-
-### Trải nghiệm trong event
-
-Tham gia workshop **“GenAI-powered App-DB Modernization”** là một trải nghiệm rất bổ ích, giúp tôi có cái nhìn toàn diện về cách hiện đại hóa ứng dụng và cơ sở dữ liệu bằng các phương pháp và công cụ hiện đại. Một số trải nghiệm nổi bật:
-
-#### Học hỏi từ các diễn giả có chuyên môn cao
-- Các diễn giả đến từ AWS và các tổ chức công nghệ lớn đã chia sẻ **best practices** trong thiết kế ứng dụng hiện đại.
-- Qua các case study thực tế, tôi hiểu rõ hơn cách áp dụng **Domain-Driven Design (DDD)** và **Event-Driven Architecture** vào các project lớn.
-
-#### Trải nghiệm kỹ thuật thực tế
-- Tham gia các phiên trình bày về **event storming** giúp tôi hình dung cách **mô hình hóa quy trình kinh doanh** thành các domain events.
-- Học cách **phân tách microservices** và xác định **bounded contexts** để quản lý sự phức tạp của hệ thống lớn.
-- Hiểu rõ trade-offs giữa **synchronous và asynchronous communication** cũng như các pattern tích hợp như **pub/sub, point-to-point, streaming**.
-
-#### Ứng dụng công cụ hiện đại
-- Trực tiếp tìm hiểu về **Amazon Q Developer**, công cụ AI hỗ trợ SDLC từ lập kế hoạch đến maintenance.
-- Học cách **tự động hóa code transformation** và pilot serverless với **AWS Lambda**, từ đó nâng cao năng suất phát triển.
-
-#### Kết nối và trao đổi
-- Workshop tạo cơ hội trao đổi trực tiếp với các chuyên gia, đồng nghiệp và team business, giúp **nâng cao ngôn ngữ chung (ubiquitous language)** giữa business và tech.
-- Qua các ví dụ thực tế, tôi nhận ra tầm quan trọng của **business-first approach**, luôn bắt đầu từ nhu cầu kinh doanh thay vì chỉ tập trung vào công nghệ.
-
-#### Bài học rút ra
-- Việc áp dụng DDD và event-driven patterns giúp giảm **coupling**, tăng **scalability** và **resilience** cho hệ thống.
-- Chiến lược hiện đại hóa cần **phased approach** và đo lường **ROI**, không nên vội vàng chuyển đổi toàn bộ hệ thống.
-- Các công cụ AI như Amazon Q Developer có thể **boost productivity** nếu được tích hợp vào workflow phát triển hiện tại.
+1. **Hướng tới Self-Service Platform & AI-DLC:** Kết hợp các mẫu hạ tầng chuẩn hóa ("Golden Path") cùng quy trình AI có con người kiểm duyệt (AI-DLC) giúp giảm tải vận hành nhưng vẫn đảm bảo an toàn kiến trúc.
+2. **Ngữ cảnh (Context) quyết định chất lượng AI:** Tận dụng **MCP Servers** và Knowledge Base chuẩn hóa giúp công cụ AI hỗ trợ đúng kiến trúc AWS thực tế thay vì chỉ gợi ý code chung chung.
+3. **Bảo mật là yếu tố bắt buộc khi dùng AI Agent:** Luôn áp dụng quyền tối thiểu, Guardrails và kiểm thử đánh giá liên tục khi kết nối AI vào tài nguyên đám mây.
 
 #### Một số hình ảnh khi tham gia sự kiện
-* Thêm các hình ảnh của các bạn tại đây
-> Tổng thể, sự kiện không chỉ cung cấp kiến thức kỹ thuật mà còn giúp tôi thay đổi cách tư duy về thiết kế ứng dụng, hiện đại hóa hệ thống và phối hợp hiệu quả hơn giữa các team.
+
+![Thẻ tham dự sự kiện AWS Cloud and AI Day Hanoi](/images/4-EventParticipated/event1-badge.jpg)
+
+![Ảnh check-in tại sự kiện AWS Cloud and AI Day Hanoi](/images/4-EventParticipated/event1-checkin.jpg)

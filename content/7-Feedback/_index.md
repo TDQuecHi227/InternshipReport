@@ -6,8 +6,6 @@ chapter: false
 pre: " <b> 7. </b> "
 ---
 
-> *Draft: review and edit this content to reflect my genuine feelings.*
-
 ### Overall Evaluation
 
 **1. Working Environment**  
