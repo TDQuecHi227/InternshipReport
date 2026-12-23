@@ -58,7 +58,7 @@ Hệ thống **S3 Data Lifecycle Advisor** phân tích metadata và bằng chứ
 
 ## 4. Kiến trúc tổng thể, Luồng dữ liệu & 5 trụ cột AWS Well-Architected
 
-![Kiến trúc S3 Data Lifecycle Advisor](/images/2-Proposal/architecture.png)
+![Kiến trúc S3 Data Lifecycle Advisor](/images/5-Workshop/5.1-Workshop-overview/architecture.png)
 
 ### 4.1. Kiến trúc & 4 ranh giới bảo mật (Boundaries)
 

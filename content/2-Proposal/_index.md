@@ -58,7 +58,7 @@ pre: " <b> 2. </b> "
 
 ## 4. System Architecture, Data Flow & 5 AWS Well-Architected Pillars
 
-![S3 Data Lifecycle Advisor architecture](/images/2-Proposal/architecture.png)
+![S3 Data Lifecycle Advisor architecture](/images/5-Workshop/5.1-Workshop-overview/architecture.png)
 
 ### 4.1. Four Security Boundaries
 
