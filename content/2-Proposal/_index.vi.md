@@ -45,7 +45,7 @@ Hệ thống **S3 Data Lifecycle Advisor** phân tích metadata và bằng chứ
 - Tích hợp kiểm tra độ tươi dữ liệu (`STALE` > 48 giờ) và phát hiện xung đột rule (`LIFECYCLE_CONFLICT`).
 
 ### 2.3. Ngoài phạm vi MVP (Out-of-Scope)
-- Không tự động gọi `s3:DeleteObject` hay `s3:PutBucketLifecycleConfiguration` trên production bucket.
+- Các vai trò IAM của Advisor không được cấp quyền `s3:DeleteObject` hoặc `s3:PutLifecycleConfiguration` trên bucket nguồn trong môi trường production.
 - Không đọc nội dung (body) của file trong S3 và không dùng LLM để tự tính giá chính xác.
 - Không sử dụng S3 Batch Operations, Bedrock Knowledge Bases, EKS, RDS hay OpenSearch trong bản MVP.
 
@@ -56,7 +56,7 @@ Hệ thống **S3 Data Lifecycle Advisor** phân tích metadata và bằng chứ
 3. **Rủi ro ghi đè cấu hình khi dùng `PutBucketLifecycleConfiguration`:** API này thay thế toàn bộ Lifecycle Configuration hiện có. Nếu không đọc, kiểm tra xung đột và merge rule cũ, hệ thống có thể làm mất các chính sách đang chạy.
 4. **An toàn dữ liệu & Prompt Injection:** Metadata (tên object, tag) là dữ liệu đầu vào không đáng tin cậy; nếu đưa thẳng cho AI có quyền ghi/xóa sẽ tiềm ẩn rủi ro bị thao túng.
 
-## 4. Kiến trúc tổng thể, Luồng dữ liệu & 5 trụ cột AWS Well-Architected
+## 4. Kiến trúc tổng thể, Luồng dữ liệu & 6 trụ cột AWS Well-Architected
 
 ![Kiến trúc S3 Data Lifecycle Advisor](/images/5-Workshop/5.1-Workshop-overview/architecture.png)
 
@@ -69,15 +69,16 @@ Hệ thống triển khai trên Region `us-east-1` và chia thành 4 boundary t�
 3. **Orchestration & AI Boundary (`Step Functions`, `Lambda`, `Bedrock Ergo-1.0`):** Chỉ nhận dữ liệu tổng hợp đã chuẩn hóa (`evidence-bundle.json`), output phải qua `Schema Validator` và `Policy Gate`.
 4. **Human Approval Boundary (`ReportBucket`, `Amazon SNS`):** Lưu báo cáo JSON/diff vào `ReportBucket/reports/*` và gửi email để con người phê duyệt trước khi áp dụng thay đổi.
 
-### 4.2. Phân tích 5 trụ cột AWS Well-Architected
+### 4.2. Phân tích 6 trụ cột AWS Well-Architected
 
 | Trụ cột | Cách hệ thống áp dụng thực tế |
 | :--- | :--- |
 | **1. Operational Excellence** | Hạ tầng triển khai bằng **AWS CDK (Python)** (`StorageStack`, `IamStack`, `AnalyticsStack`, `WorkflowStack`); có `buildspec.yml` kiểm tra tự động (`pytest`, `cdk synth`, JSON schema) và structured JSON logging trên CloudWatch. |
-| **2. Security** | Tách 4 bucket với `BlockPublicAccess.BLOCK_ALL`, `enforce_ssl=True`, mã hóa SSE-S3. Áp dụng **IAM Least Privilege**: tách riêng 3 role (`LifecycleReaderRole`, `InventoryAnalyticsReaderRole`, `BedrockAdvisorRole`), **tuyệt đối không cấp `DeleteObject` hay `PutBucketLifecycleConfiguration`**. Chống Prompt Injection bằng tách prompt + JSON Schema validation. |
+| **2. Security** | Cả 4 bucket đều bật `BlockPublicAccess.BLOCK_ALL`, `enforce_ssl=True` và mã hóa SSE-S3. Ba role `LifecycleReaderRole`, `InventoryAnalyticsReaderRole` và `BedrockAdvisorRole` chỉ nhận quyền cần thiết cho từng nhiệm vụ. Không role nào trong ba role này có quyền `s3:DeleteObject` hoặc `s3:PutLifecycleConfiguration` trên bucket nguồn. Hệ thống tách dữ liệu khỏi chỉ dẫn cho AI và kiểm tra đầu ra theo JSON Schema. |
 | **3. Reliability** | **AWS Step Functions** điều phối luồng chạy với `Retry` (backoff có giới hạn) và `Catch` cho lỗi Lambda/Athena/Bedrock; kiểm tra độ tươi dữ liệu (`FRESH` ≤ 48h, `STALE` tự động dừng đề xuất rủi ro); xử lý an toàn trường hợp bucket chưa có Lifecycle (`NoSuchLifecycleConfiguration`). |
 | **4. Performance Efficiency** | Lưu S3 Inventory dưới dạng **Parquet** và lọc điều kiện (`is_latest`, `is_delete_marker`, `size`, `last_modified_date`) qua **Athena Workgroup** để giảm lượng dữ liệu quét; dùng kiến trúc Serverless (Lambda + Step Functions) tự co giãn theo lượt chạy. |
 | **5. Cost Optimization** | Chỉ gửi bản tóm tắt đã tổng hợp cho **Amazon Bedrock** (không gửi toàn bộ CSV), đặt `temperature=0.0`; bật Lifecycle 30 ngày tự xóa file Inventory cũ và Athena query results; dùng SCA theo prefix (`reports/`) và tag (`data-class=archive`) thay vì toàn bộ bucket. |
+| **6. Sustainability** | Khi S3 Inventory cũ hơn 48 giờ, Step Functions chuyển thẳng sang tạo báo cáo, bỏ qua truy vấn Athena và suy luận Bedrock. Quy tắc Lifecycle tự động xóa các bản Inventory và kết quả truy vấn sau 30 ngày để hạn chế lưu trữ dữ liệu không còn cần thiết. |
 
 ## 5. Kế hoạch thực hiện & Phân công nhóm (`30/11/2026 – 20/12/2026`)
 
@@ -116,7 +117,7 @@ Chi phí vận hành hệ thống được tính toán trực tiếp trên [AWS 
 
 | Rủi ro | Mức độ | Phương án giảm thiểu trong thiết kế |
 | :--- | :---: | :--- |
-| **AI đề xuất sai / tự ý xóa dữ liệu** | Cao | IAM chặn tuyệt đối quyền `DeleteObject` & `PutBucketLifecycleConfiguration`; Rule Engine kiểm tra điều kiện trước khi gọi Bedrock; bắt buộc Human Approval. |
+| **AI đề xuất sai / tự ý xóa dữ liệu** | Cao | Các role của Advisor không có quyền `s3:DeleteObject` hoặc `s3:PutLifecycleConfiguration` trên bucket nguồn. Rule Engine kiểm tra điều kiện trước khi gọi Bedrock. Người vận hành phải phê duyệt mọi thay đổi. |
 | **Prompt Injection trong object key / tag** | Cao | Tách `SYSTEM` prompt và `UNTRUSTED EVIDENCE`; ép JSON Schema (`additionalProperties: false`); lỗi schema chuyển sang `NEEDS_REVIEW`. |
 | **Dữ liệu Inventory bị cũ (`STALE`)** | Trung bình | Kiểm tra `inventory_age_hours`; quá 48 giờ tự động rẽ nhánh `ReportStale`, không sinh đề xuất chuyển/xóa tier. |
 | **Ghi đè hoặc xung đột Lifecycle Rule** | Trung bình | Luôn đọc rule hiện có, kiểm tra trùng ID & xung đột ngày chuyển tier (`LIFECYCLE_CONFLICT`), chỉ xuất merge diff để review. |

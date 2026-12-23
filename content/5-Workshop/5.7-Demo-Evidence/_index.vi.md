@@ -6,20 +6,22 @@ chapter: false
 pre: " <b> 5.7. </b> "
 ---
 
-#### Chạy cả sáu kịch bản
+#### Chạy 6 kịch bản demo
+
+Theo thứ tự ở [mục 5.5](../5.5-part3-bedrock-stepfunctions/), kịch bản 1–5 tương ứng với 5 lượt quét trên Step Functions. Kịch bản 6 kiểm tra bucket nguồn và thông báo SNS sau các lượt quét. Vì vậy, dashboard CloudWatch ghi nhận 5 lượt quét cho cả 6 kịch bản.
 
 ```powershell
-python scripts/run_demo_scenarios.py --profile tv5
+python scripts/run_demo_scenarios.py --profile tv5 --region us-east-1
 ```
 
 | # | Kịch bản | Kết quả trên AWS |
 |---|---|---|
 | 1 | Candidate hợp lệ dưới `reports/old/` | `RECOMMEND` STANDARD_IA |
-| 2 | Object nhỏ (4 KB, dưới 128 KiB) | `REJECT` |
+| 2 | Object nhỏ (4 KiB, dưới 128 KiB) | `REJECT` |
 | 3 | Object Lock / Legal Hold (`archive/legal.zip`) | `ESCALATE` |
-| 4 | Xung đột lifecycle (Standard-IA 30 ngày vs Glacier 10 ngày) | `ESCALATE` kèm `TRANSITION_CONFLICT` |
-| 5 | Inventory cũ hơn 48 giờ | `STALE` → báo cáo stale |
-| 6 | An toàn production và email | Source bucket không đổi, không ghi lifecycle rule, SNS gửi thành công |
+| 4 | Inventory cũ hơn 48 giờ | `STALE` → báo cáo stale |
+| 5 | Xung đột lifecycle (Standard-IA 30 ngày vs Glacier 10 ngày) | `ESCALATE` kèm `TRANSITION_CONFLICT` |
+| 6 | Kiểm tra bucket nguồn và thông báo SNS | Danh sách khóa object không đổi, bucket vẫn chưa có cấu hình Lifecycle và người nhận đã nhận được email SNS. |
 
 #### Ảnh AWS Console
 

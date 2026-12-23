@@ -31,7 +31,7 @@ pre: " <b> 5.1. </b> "
 1. **Quy tắc xác định trước:** ngưỡng kích thước, thời gian lưu tối thiểu (30 / 90 / 180 ngày), Object Lock / Legal Hold và xung đột lifecycle do code quyết định, không phải model.
 2. **AI bị khóa bằng schema:** model phải trả đúng 7 trường; sai sẽ thành `NEEDS_REVIEW`.
 3. **Không nâng cấp quyết định:** policy gate không bao giờ biến `ESCALATE` hoặc `REJECT` của Rule Engine thành `RECOMMEND`.
-4. **Đặc quyền tối thiểu:** không role nào có `s3:DeleteObject` hay `s3:PutBucketLifecycleConfiguration` trên source bucket.
+4. **Đặc quyền tối thiểu:** các role của Advisor không có quyền `s3:DeleteObject` hoặc `s3:PutLifecycleConfiguration` trên bucket nguồn.
 5. **Hạ tầng dưới dạng code:** AWS CDK (Python) với sáu stack: Storage, IAM, Analytics, Notification, Workflow, Observability.
 
 {{% notice note %}}

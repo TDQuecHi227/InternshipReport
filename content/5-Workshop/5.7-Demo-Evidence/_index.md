@@ -6,20 +6,22 @@ chapter: false
 pre: " <b> 5.7. </b> "
 ---
 
-#### Run all six scenarios
+#### Run the 6 demo scenarios
+
+As described in [section 5.5](../5.5-part3-bedrock-stepfunctions/), scenarios 1–5 each run one Step Functions scan. Scenario 6 checks the source bucket and SNS notifications afterward. This explains why the CloudWatch dashboard shows five scans for six scenarios.
 
 ```powershell
-python scripts/run_demo_scenarios.py --profile tv5
+python scripts/run_demo_scenarios.py --profile tv5 --region us-east-1
 ```
 
 | # | Scenario | Result on AWS |
 |---|---|---|
 | 1 | Eligible candidate under `reports/old/` | `RECOMMEND` STANDARD_IA |
-| 2 | Small object (4 KB, below 128 KiB) | `REJECT` |
+| 2 | Small object (4 KiB, below 128 KiB) | `REJECT` |
 | 3 | Object Lock / Legal Hold (`archive/legal.zip`) | `ESCALATE` |
-| 4 | Lifecycle conflict (Standard-IA at 30 days vs Glacier at 10 days) | `ESCALATE` with `TRANSITION_CONFLICT` |
-| 5 | Inventory older than 48 hours | `STALE` → stale report |
-| 6 | Production safety and email | Source bucket unchanged, no lifecycle rule written, SNS delivered |
+| 4 | Inventory older than 48 hours | `STALE` → stale report |
+| 5 | Lifecycle conflict (Standard-IA at 30 days vs Glacier at 10 days) | `ESCALATE` with `TRANSITION_CONFLICT` |
+| 6 | Source bucket and SNS checks | Object keys were unchanged, the bucket still had no lifecycle configuration and the subscriber received the SNS email. |
 
 #### AWS Console evidence
 

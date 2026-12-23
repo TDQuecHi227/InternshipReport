@@ -31,7 +31,7 @@ pre: " <b> 5.1. </b> "
 1. **Deterministic first:** size threshold, minimum storage duration (30 / 90 / 180 days), Object Lock / Legal Hold and lifecycle conflicts are decided in code, not by the model.
 2. **Schema-gated AI:** the model must return exactly 7 fields; anything else becomes `NEEDS_REVIEW`.
 3. **No upgrade:** the policy gate never turns a Rule Engine `ESCALATE` or `REJECT` into `RECOMMEND`.
-4. **Least privilege:** no role has `s3:DeleteObject` or `s3:PutBucketLifecycleConfiguration` on the source bucket.
+4. **Least privilege:** no Advisor role has `s3:DeleteObject` or `s3:PutLifecycleConfiguration` on the source bucket.
 5. **Infrastructure as code:** AWS CDK (Python) with six stacks: Storage, IAM, Analytics, Notification, Workflow, Observability.
 
 {{% notice note %}}

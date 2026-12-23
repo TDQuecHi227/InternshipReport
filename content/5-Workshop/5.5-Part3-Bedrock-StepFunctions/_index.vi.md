@@ -96,15 +96,22 @@ Các tài nguyên được tạo mới:
 
 ---
 
-## 5. Bước 4: Chạy kiểm thử End-to-End 4 kịch bản Demo trên AWS Step Functions
+## 5. Bước 4 — Chạy 6 kịch bản demo
 
-Bạn có thể kích hoạt tự động cả 4 kịch bản demo bằng script có sẵn:
+[Script demo](https://github.com/TDQuecHi227/s3-data-lifecycle-advisor/blob/main/scripts/run_demo_scenarios.py) thực hiện 5 lượt quét liên tiếp trên AWS Step Functions. Ở kịch bản 6, script kiểm tra bucket nguồn và các chỉ số SNS sau khi quét. Xem kết quả và ảnh minh chứng ở [mục 5.7](../5.7-demo-evidence/).
 
 ```powershell
-python scripts\run_demo_scenarios.py --region us-east-1
+python scripts/run_demo_scenarios.py --profile tv5 --region us-east-1
 ```
 
-Hoặc chạy từng kịch bản trực tiếp trên **AWS Step Functions Console** (`s3-data-lifecycle-advisor` → **Start execution**) với các JSON input dưới đây:
+Để chạy thủ công các kịch bản 1–5, mở **AWS Step Functions** → **`s3-data-lifecycle-advisor`** → **Start execution**. Thay `bucket_name` bằng tên bucket nguồn của môi trường demo. Chạy hai lệnh sau để tạo mốc thời gian UTC cho dữ liệu mẫu.
+
+```powershell
+[DateTime]::UtcNow.AddHours(-4).ToString("yyyy-MM-ddTHH:mm:ssZ")
+[DateTime]::UtcNow.AddHours(-120).ToString("yyyy-MM-ddTHH:mm:ssZ")
+```
+
+Thay `<FRESH_UTC>` bằng kết quả dòng đầu (4 giờ trước) cho kịch bản 1, 2, 3 và 5. Thay `<STALE_UTC>` bằng kết quả dòng thứ hai (120 giờ trước) cho kịch bản 4. Script tự tạo các mốc này khi chạy tự động.
 
 ### Kịch bản 1 — Ứng viên hợp lệ (`RECOMMEND` → `STANDARD_IA`)
 
@@ -113,20 +120,20 @@ Hoặc chạy từng kịch bản trực tiếp trên **AWS Step Functions Conso
   "scan_id": "SCAN-DEMO-VALID-001",
   "bucket_name": "storagestack-sourcebucketddd2130a-jwlvtkenmno2",
   "inventory_format": "parquet",
-  "inventory_timestamp": "2026-12-15T02:00:00Z",
+  "inventory_timestamp": "<FRESH_UTC>",
   "requested_by": "tv4-demo:prefix=reports/"
 }
 ```
 - **Kết quả kỳ vọng:** `PolicyGate` đi qua nhánh **`RECOMMEND` → `GenerateReport` → `NotifyReport`**, xuất `s3://storagestack-reportbucket577f0fcd-lqpkwhavoozh/reports/SCAN-DEMO-VALID-001/recommendation.json` đề xuất `STANDARD_IA` kèm unified diff nối tiếp vào `abort-multipart` (không ghi đè rule cũ).
 
-### Kịch bản 2 — Object nhỏ `< 128 KiB` (`REJECT` / `NEEDS_EVIDENCE`)
+### Kịch bản 2 — Object nhỏ `< 128 KiB` (`REJECT`)
 
 ```json
 {
   "scan_id": "SCAN-DEMO-SMALL-002",
   "bucket_name": "storagestack-sourcebucketddd2130a-jwlvtkenmno2",
   "inventory_format": "parquet",
-  "inventory_timestamp": "2026-12-15T02:00:00Z",
+  "inventory_timestamp": "<FRESH_UTC>",
   "requested_by": "tv4-demo:prefix=small/"
 }
 ```
@@ -139,7 +146,7 @@ Hoặc chạy từng kịch bản trực tiếp trên **AWS Step Functions Conso
   "scan_id": "SCAN-DEMO-LOCK-003",
   "bucket_name": "storagestack-sourcebucketddd2130a-jwlvtkenmno2",
   "inventory_format": "parquet",
-  "inventory_timestamp": "2026-12-15T02:00:00Z",
+  "inventory_timestamp": "<FRESH_UTC>",
   "requested_by": "tv4-demo:prefix=archive/"
 }
 ```
@@ -152,11 +159,30 @@ Hoặc chạy từng kịch bản trực tiếp trên **AWS Step Functions Conso
   "scan_id": "SCAN-DEMO-STALE-004",
   "bucket_name": "storagestack-sourcebucketddd2130a-jwlvtkenmno2",
   "inventory_format": "parquet",
-  "inventory_timestamp": "2026-12-01T00:00:00Z",
-  "requested_by": "tv4-demo:stale-inventory"
+  "inventory_timestamp": "<STALE_UTC>",
+  "requested_by": "tv4-demo:stale-check"
 }
 ```
 - **Kết quả kỳ vọng:** `CheckFreshness` tính tuổi dữ liệu > 48h, gắn `freshness.status = "STALE"`. `FreshnessChoice` rẽ nhánh sớm sang **`ReportStale` → `NotifyStale`**, bỏ qua Athena & Bedrock để tiết kiệm chi phí và không đưa ra đề xuất trên dữ liệu cũ.
+
+### Kịch bản 5 — Xung đột quy tắc Lifecycle (`ESCALATE`)
+
+```json
+{
+  "scan_id": "SCAN-DEMO-CONFLICT-005",
+  "bucket_name": "storagestack-sourcebucketddd2130a-jwlvtkenmno2",
+  "inventory_format": "parquet",
+  "inventory_timestamp": "<FRESH_UTC>",
+  "lifecycle_fixture_key": "fixtures/lifecycle/lifecycle-conflict.json",
+  "requested_by": "tv5-demo:lifecycle-conflict"
+}
+```
+
+- **Kết quả kỳ vọng:** Rule Engine phát hiện xung đột giữa hai mốc chuyển lớp lưu trữ (Standard-IA sau 30 ngày và Glacier sau 10 ngày). Báo cáo ghi `TRANSITION_CONFLICT` và chuyển sang `ESCALATE` để người vận hành xem xét.
+
+### Kịch bản 6 — Kiểm tra bucket nguồn và thông báo SNS
+
+Script so sánh danh sách khóa object trong bucket nguồn trước và sau 5 lượt quét, rồi kiểm tra bucket demo vẫn chưa có cấu hình Lifecycle. Cả hai dòng `[6_no_auto_delete]` phải hiển thị `True`. Đối chiếu các chỉ số SNS ở dòng `[6_sns_email]` với email nhận được trong hộp thư đã đăng ký. CloudWatch có thể cập nhật chậm khoảng 5 phút.
 
 ![Step Functions Execution Graph — RECOMMEND](/images/5-Workshop/5.5-Part3-Bedrock-StepFunctions/part3-sfn-recommend-graph.jpg)
 *Hình 1: Đồ thị thực thi AWS Step Functions chạy xanh toàn bộ luồng `RECOMMEND`.*

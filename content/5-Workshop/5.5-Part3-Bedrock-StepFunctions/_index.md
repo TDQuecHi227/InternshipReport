@@ -96,15 +96,22 @@ Provisioned resources:
 
 ---
 
-## 5. Step 4: Execute All 4 End-to-End Demo Scenarios in AWS Step Functions
+## 5. Step 4 — Run the 6 demo scenarios
 
-Run all 4 scenarios automatically via the helper script:
+The [demo script](https://github.com/TDQuecHi227/s3-data-lifecycle-advisor/blob/main/scripts/run_demo_scenarios.py) runs five scans in AWS Step Functions. Scenario 6 checks the source bucket and SNS metrics after the scans. See [section 5.7](../5.7-demo-evidence/) for results and screenshots.
 
 ```powershell
-python scripts\run_demo_scenarios.py --region us-east-1
+python scripts/run_demo_scenarios.py --profile tv5 --region us-east-1
 ```
 
-Or launch individual executions in the **AWS Step Functions Console** (`s3-data-lifecycle-advisor` → **Start execution**):
+To run scenarios 1–5 manually, open **AWS Step Functions** → **`s3-data-lifecycle-advisor`** → **Start execution**. Set `bucket_name` to your demo source bucket. Run these commands to generate UTC timestamps for the sample data.
+
+```powershell
+[DateTime]::UtcNow.AddHours(-4).ToString("yyyy-MM-ddTHH:mm:ssZ")
+[DateTime]::UtcNow.AddHours(-120).ToString("yyyy-MM-ddTHH:mm:ssZ")
+```
+
+Replace `<FRESH_UTC>` with the first result (4 hours ago) for scenarios 1, 2, 3 and 5. Replace `<STALE_UTC>` with the second result (120 hours ago) for scenario 4. The demo script generates these timestamps automatically.
 
 ### Scenario 1 — Eligible Standard-IA Candidate (`RECOMMEND`)
 
@@ -113,20 +120,20 @@ Or launch individual executions in the **AWS Step Functions Console** (`s3-data-
   "scan_id": "SCAN-DEMO-VALID-001",
   "bucket_name": "storagestack-sourcebucketddd2130a-jwlvtkenmno2",
   "inventory_format": "parquet",
-  "inventory_timestamp": "2026-12-15T02:00:00Z",
+  "inventory_timestamp": "<FRESH_UTC>",
   "requested_by": "tv4-demo:prefix=reports/"
 }
 ```
 - **Expected Outcome:** `PolicyGate` follows **`RECOMMEND` → `GenerateReport` → `NotifyReport`**, writing `reports/SCAN-DEMO-VALID-001/recommendation.json` and `.md` to `ReportBucket` with a non-destructive unified diff preserving the existing `abort-multipart` rule.
 
-### Scenario 2 — Small Objects `< 128 KiB` (`REJECT` / `NEEDS_EVIDENCE`)
+### Scenario 2 — Small Objects `< 128 KiB` (`REJECT`)
 
 ```json
 {
   "scan_id": "SCAN-DEMO-SMALL-002",
   "bucket_name": "storagestack-sourcebucketddd2130a-jwlvtkenmno2",
   "inventory_format": "parquet",
-  "inventory_timestamp": "2026-12-15T02:00:00Z",
+  "inventory_timestamp": "<FRESH_UTC>",
   "requested_by": "tv4-demo:prefix=small/"
 }
 ```
@@ -139,7 +146,7 @@ Or launch individual executions in the **AWS Step Functions Console** (`s3-data-
   "scan_id": "SCAN-DEMO-LOCK-003",
   "bucket_name": "storagestack-sourcebucketddd2130a-jwlvtkenmno2",
   "inventory_format": "parquet",
-  "inventory_timestamp": "2026-12-15T02:00:00Z",
+  "inventory_timestamp": "<FRESH_UTC>",
   "requested_by": "tv4-demo:prefix=archive/"
 }
 ```
@@ -152,11 +159,30 @@ Or launch individual executions in the **AWS Step Functions Console** (`s3-data-
   "scan_id": "SCAN-DEMO-STALE-004",
   "bucket_name": "storagestack-sourcebucketddd2130a-jwlvtkenmno2",
   "inventory_format": "parquet",
-  "inventory_timestamp": "2026-12-01T00:00:00Z",
-  "requested_by": "tv4-demo:stale-inventory"
+  "inventory_timestamp": "<STALE_UTC>",
+  "requested_by": "tv4-demo:stale-check"
 }
 ```
 - **Expected Outcome:** `CheckFreshness` marks `freshness.status = "STALE"`, and `FreshnessChoice` short-circuits directly to **`ReportStale` → `NotifyStale`**, avoiding Athena/Bedrock costs and refusing to recommend transitions on outdated metadata.
+
+### Scenario 5 — Conflicting lifecycle rules (`ESCALATE`)
+
+```json
+{
+  "scan_id": "SCAN-DEMO-CONFLICT-005",
+  "bucket_name": "storagestack-sourcebucketddd2130a-jwlvtkenmno2",
+  "inventory_format": "parquet",
+  "inventory_timestamp": "<FRESH_UTC>",
+  "lifecycle_fixture_key": "fixtures/lifecycle/lifecycle-conflict.json",
+  "requested_by": "tv5-demo:lifecycle-conflict"
+}
+```
+
+- **Expected outcome:** The Rule Engine detects conflicting transitions to Standard-IA after 30 days and Glacier after 10 days. The report includes `TRANSITION_CONFLICT` and the `ESCALATE` decision for operator review.
+
+### Scenario 6 — Check the source bucket and SNS notifications
+
+The script compares the source bucket’s object keys before and after the five scans and checks that the demo bucket still has no lifecycle configuration. Both `[6_no_auto_delete]` lines should show `True`. Compare the `[6_sns_email]` metrics with the email received in the subscribed inbox. CloudWatch metrics can take about five minutes to appear.
 
 ![Step Functions Execution Graph — RECOMMEND](/images/5-Workshop/5.5-Part3-Bedrock-StepFunctions/part3-sfn-recommend-graph.jpg)
 *Figure 1: AWS Step Functions Execution Graph completing the `RECOMMEND` path.*

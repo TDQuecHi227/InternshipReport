@@ -45,7 +45,7 @@ pre: " <b> 2. </b> "
 - Built-in **Inventory Freshness** check (`STALE` > 48 hours) and **Lifecycle Conflict** detection (`LIFECYCLE_CONFLICT`).
 
 ### 2.3. Out-of-Scope (MVP)
-- No automatic `s3:DeleteObject` or `s3:PutBucketLifecycleConfiguration` execution on production buckets.
+- The Advisor’s IAM roles have neither `s3:DeleteObject` nor `s3:PutLifecycleConfiguration` on the production source bucket.
 - No reading of S3 object contents/bodies and no ungrounded LLM pricing calculations.
 - No S3 Batch Operations, Bedrock Knowledge Bases, EKS, RDS, or OpenSearch in MVP.
 
@@ -56,7 +56,7 @@ pre: " <b> 2. </b> "
 3. **Destructive Replace Behavior of `PutBucketLifecycleConfiguration`:** Calling this API replaces the entire existing configuration; rules must be parsed, conflict-checked, and merged via diff.
 4. **Data Security & Prompt Injection:** Object keys and tags are untrusted inputs; granting mutation permissions to an LLM creates severe operational risk.
 
-## 4. System Architecture, Data Flow & 5 AWS Well-Architected Pillars
+## 4. System Architecture, Data Flow & 6 AWS Well-Architected Pillars
 
 ![S3 Data Lifecycle Advisor architecture](/images/5-Workshop/5.1-Workshop-overview/architecture.png)
 
@@ -69,15 +69,16 @@ Deployed in `us-east-1`, the system is isolated into 4 security boundaries:
 3. **Orchestration & AI Boundary (`Step Functions`, `Lambda`, `Bedrock Ergo-1.0`):** Processes only normalized summaries (`evidence-bundle.json`), guarded by `Schema Validator` and `Policy Gate`.
 4. **Human Approval Boundary (`ReportBucket`, `Amazon SNS`):** Writes reports to `ReportBucket/reports/*` and notifies operators for manual approval.
 
-### 4.2. Alignment with the 5 AWS Well-Architected Pillars
+### 4.2. Alignment with the 6 AWS Well-Architected Pillars
 
 | Pillar | Implementation in S3 Data Lifecycle Advisor |
 | :--- | :--- |
 | **1. Operational Excellence** | Infrastructure managed as code via **AWS CDK (Python)** (`StorageStack`, `IamStack`, `AnalyticsStack`, `WorkflowStack`), automated CI checks (`buildspec.yml` with `pytest`, `cdk synth`, JSON validation), and structured CloudWatch JSON logging. |
-| **2. Security** | Isolated buckets with `BlockPublicAccess.BLOCK_ALL`, `enforce_ssl=True`, and SSE-S3 encryption. **IAM Least Privilege** across 3 dedicated roles with zero destructive permissions (`DeleteObject`, `PutBucketLifecycleConfiguration` denied/omitted). Prompt injection defense via prompt isolation + JSON Schema validation. |
+| **2. Security** | All four buckets use `BlockPublicAccess.BLOCK_ALL`, `enforce_ssl=True` and SSE-S3 encryption. Three dedicated IAM roles follow least privilege. None has `s3:DeleteObject` or `s3:PutLifecycleConfiguration` on the source bucket. The system separates evidence from model instructions and validates responses against a JSON Schema. |
 | **3. Reliability** | **AWS Step Functions** with bounded `Retry` (exponential backoff) and `Catch` blocks; automatic `STALE` inventory guard (> 48h); graceful handling of `NoSuchLifecycleConfiguration`. |
 | **4. Performance Efficiency** | **Parquet** inventory format + column/predicate filtering in **Athena Workgroup** to minimize bytes scanned; serverless compute (Lambda + Step Functions) scaling on demand. |
 | **5. Cost Optimization** | Only aggregated JSON summaries are sent to **Amazon Bedrock** (`temperature=0.0`); 30-day expiration rules on `InventoryBucket` and `QueryResultsBucket`; prefix (`reports/`) and tag (`data-class=archive`) scoped Storage Class Analysis. |
+| **6. Sustainability** | When S3 Inventory is more than 48 hours old, Step Functions generates a stale inventory report and skips Athena queries and Bedrock inference. Lifecycle rules expire inventory files and query results after 30 days to limit unnecessary storage. |
 
 ## 5. Implementation Plan & Team Allocation (`Nov 30 – Dec 20, 2026`)
 
@@ -116,7 +117,7 @@ Operating costs are modeled using [AWS Pricing Calculator (`us-east-1`)](https:/
 
 | Risk | Severity | Mitigation Strategy |
 | :--- | :---: | :--- |
-| **Unsafe AI recommendation / accidental deletion** | High | IAM strictly forbids `DeleteObject` and `PutBucketLifecycleConfiguration`; deterministic Rule Engine gates all candidates; Human Approval required. |
+| **Unsafe AI recommendation / accidental deletion** | High | Advisor roles lack `s3:DeleteObject` and `s3:PutLifecycleConfiguration` on the source bucket. The Rule Engine checks candidates before calling Bedrock. An operator must approve every change. |
 | **Prompt injection in object keys / tags** | High | System prompt separated from `UNTRUSTED EVIDENCE`; strict JSON Schema (`additionalProperties: false`); invalid outputs route to `NEEDS_REVIEW`. |
 | **Stale Inventory data (`STALE`)** | Medium | Enforce `inventory_age_hours <= 48`; stale runs route to `ReportStale` without proposing transitions. |
 | **Overwriting or conflicting Lifecycle Rules** | Medium | Read existing rules, detect ID collisions and day-threshold conflicts (`LIFECYCLE_CONFLICT`), and output merge diffs only. |
